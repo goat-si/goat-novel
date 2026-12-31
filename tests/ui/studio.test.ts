@@ -70,7 +70,7 @@ it.each([["a short", 40, 2_500, 40], ["a very long", 1_800_000, 5_000, 240]])("s
   const set = vi.spyOn(first, "set"), remove = vi.spyOn(first, "delete");
   let worst = 0, now = 0, stored = 0;
   const typed: number[] = [];
-  const wait = async (ms: number) => { for (let i = 0; i < ms; i += 50) { await vi.advanceTimersByTimeAsync(50); await new Promise(done => setImmediate(done)); now += 50; } };
+  const wait = async (ms: number) => { for (let i = 0; i < ms; i += 50) { await vi.advanceTimersByTimeAsync(50); await a["pending"]; now += 50; } };
   a.edit(replaceChapterText(activeBook(a.getLibrary()), 1, start));
   await wait(6000);
   set.mockClear(); remove.mockClear();
