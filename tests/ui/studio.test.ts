@@ -60,3 +60,31 @@ it("filters unread quotes, including those straddling the boundary, from default
   const result = await engine.call("manage_notes",{action:"remove",noteId:"boots",expectedRev:a.getRev()});
   expect(JSON.stringify(result)).not.toMatch(/미래|crossing/);
 });
+
+it.each([["a short", 40, 2_500, 40], ["a very long", 1_800_000, 5_000, 240]])("stores %s manuscript while somebody types without a pause, inside the host's writes", async (_what, size, limit, most) => {
+  const noise = (length: number) => Array.from({ length: Math.ceil(length / 48) }, () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(36))))).join("").slice(0, length);
+  const start = "x " + noise(size);
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+  onTestFinished(() => { vi.useRealTimers(); });
+  const { a, first } = await setup();
+  const set = vi.spyOn(first, "set"), remove = vi.spyOn(first, "delete");
+  let worst = 0, now = 0, stored = 0;
+  const typed: number[] = [];
+  const wait = async (ms: number) => { for (let i = 0; i < ms; i += 50) { await vi.advanceTimersByTimeAsync(50); await new Promise(done => setImmediate(done)); now += 50; } };
+  a.edit(replaceChapterText(activeBook(a.getLibrary()), 1, start));
+  await wait(6000);
+  set.mockClear(); remove.mockClear();
+  for (let key = 0; key < 150; key++) {
+    expect(a.edit(replaceChapterText(activeBook(a.getLibrary()), 1, start + "가".repeat(key + 1)), "typing")).toBe(true);
+    typed.push(now);
+    const saves = set.mock.calls.length;
+    await wait(200);
+    if (set.mock.calls.length > saves) stored = activeBook((await loadLibrary(first))!.library).chapters[1]!.paragraphs.join("").length - start.length;
+    if (stored < typed.length) worst = Math.max(worst, now - typed[stored]!);
+    expect(a.snapshot().error).toBe("");
+  }
+  expect(worst).toBeLessThanOrEqual(limit);
+  expect(set.mock.calls.length + remove.mock.calls.length).toBeLessThanOrEqual(most);
+  await wait(6000);
+  expect(activeBook((await loadLibrary(first))!.library).chapters[1]!.paragraphs.join("")).toBe(start + "가".repeat(150));
+}, 60_000);

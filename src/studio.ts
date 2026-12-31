@@ -4,7 +4,7 @@ import { boundary, selectedText, type Excerpt } from "./core/reader.ts";
 import type { Book } from "./core/model.ts";
 import { openBridge } from "./mcp/bridge.ts";
 import { ToolError, type NovelToolHost } from "./mcp/engine.ts";
-import { BOOK_KEY, listConflictCopies, loadLibrary, saveLibrary } from "./storage/document.ts";
+import { BOOK_KEY, listConflictCopies, loadLibrary, saveLibrary, saveSpacing } from "./storage/document.ts";
 import type { NovelStorage } from "./storage/types.ts";
 
 interface View {
@@ -26,6 +26,9 @@ export class Studio implements NovelToolHost {
   private frameRev = Number(crypto.getRandomValues(new BigUint64Array(1))[0]! >> 12n) + 1;
   private listeners = new Set<() => void>();
   private timer?: ReturnType<typeof setTimeout>;
+  /** When the oldest edit that is not stored was made. Steady typing must not put a save off for good. */
+  private unsavedSince = 0;
+  private savedAt = 0;
   private pulseTimer?: ReturnType<typeof setTimeout>;
   private noticeTimer?: ReturnType<typeof setTimeout>;
   private pending = Promise.resolve();
@@ -156,6 +159,8 @@ export class Studio implements NovelToolHost {
   private async save() {
     const { library, dirty } = this.state;
     if (!dirty) return;
+    this.unsavedSince = 0;
+    this.savedAt = Date.now();
     await this.persist(library);
     if (library === this.state.library) this.publish({ dirty: false, error: "" });
   }
@@ -179,7 +184,10 @@ export class Studio implements NovelToolHost {
     if (record) this.history.record(this.state.library, group);
     this.publish({ library: { ...next, revision: this.getRev() + 1 }, dirty: true, pulse: undefined });
     clearTimeout(this.timer);
-    this.timer = setTimeout(this.flush, group ? 480 : 0);
+    const now = Date.now();
+    this.unsavedSince ||= now;
+    const pause = group ? Math.min(480, this.unsavedSince + 2000 - now) : 0;
+    this.timer = setTimeout(this.flush, Math.max(0, pause, this.savedAt + saveSpacing(this.storage) - now));
     return true;
   }
 

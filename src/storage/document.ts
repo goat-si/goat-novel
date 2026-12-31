@@ -34,12 +34,18 @@ export async function loadLibrary(storage: NovelStorage, key = BOOK_KEY): Promis
 
 const retired = new WeakMap<NovelStorage, Map<string, number>>();
 const writes = new WeakMap<NovelStorage, number[]>();
+const lastCost = new WeakMap<NovelStorage, number>();
+const WRITES_PER_MINUTE = 240;
+
+/** How far apart saves must be, so that a manuscript of many parts never uses up the host's writes. */
+export const saveSpacing = (storage: NovelStorage) => (lastCost.get(storage) ?? 0) * 60_000 / WRITES_PER_MINUTE;
 
 function checkBudget(storage: NovelStorage, cost: number) {
+  lastCost.set(storage, cost);
   if (storage.kind === "memory") return;
   const now = Date.now();
   const recent = (writes.get(storage) ?? []).filter(time => time > now - 60_000);
-  if (recent.length + cost > 240) throw new Error("rate_limited");
+  if (recent.length + cost > WRITES_PER_MINUTE) throw new Error("rate_limited");
   for (let i = 0; i < cost; i++) recent.push(now);
   writes.set(storage, recent);
 }
