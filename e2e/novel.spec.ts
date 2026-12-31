@@ -104,6 +104,14 @@ test("reads on paper, sepia and ink, lays out real columns, takes notes and retu
   await page.getByLabel("메모 내용").fill("다시 읽을 첫 문장");
   await btn(page,"메모 저장").click();
   await expect(page.locator('[data-paragraph="0"] mark')).toHaveCount(1);
+  // Until a style is picked, an open page goes with the light or dark mode around it.
+  const background = (color: string) => expect(page.locator(".app")).toHaveCSS("background-color", color);
+  await background("rgb(239, 240, 240)");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await background("rgb(16, 20, 21)");
+  await btn(page,"읽기 설정").click();
+  await expect(page.getByRole("button", { name: /잉크/ })).toHaveAttribute("aria-pressed", "true");
+  await btn(page,"닫기").click();
   for (const [name,theme] of [["세피아","sepia"],["잉크","ink"],["종이","paper"]] as const) {
     await btn(page,"읽기 설정").click();
     await page.getByRole("button", { name: new RegExp(name) }).click();
@@ -113,6 +121,7 @@ test("reads on paper, sepia and ink, lays out real columns, takes notes and retu
     await expect(page.locator(".app")).toHaveAttribute("data-theme",theme);
     if (theme !== "paper") await capture(page,theme);
   }
+  await background("rgb(239, 240, 240)");
   await btn(page,"여기서 이어 쓰기").click();
   await capture(page,"writer");
   const editor = page.getByRole("textbox", { name: "원고 본문" });

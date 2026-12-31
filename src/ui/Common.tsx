@@ -1,11 +1,11 @@
-import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useRef, useSyncExternalStore, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { X, type LucideIcon } from "lucide-react";
 import type { Studio } from "../studio.ts";
 import type { Book } from "../core/model.ts";
 
 export interface StudioProps { studio: Studio; book: Book; index: number }
-export interface Settings { theme: "paper" | "sepia" | "ink"; face: "serif" | "sans"; size: number; line: number; measure: number; spread: boolean }
-export const defaults: Settings = { theme: "paper", face: "serif", size: 18, line: 1.88, measure: 620, spread: true };
+export interface Settings { theme?: "paper" | "sepia" | "ink"; face: "serif" | "sans"; size: number; line: number; measure: number; spread: boolean }
+export const defaults: Settings = { face: "serif", size: 18, line: 1.88, measure: 620, spread: true };
 
 export function IconButton({ icon: Icon, label, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { icon: LucideIcon; label: string }) {
   return <button type="button" className="icon" aria-label={label} title={label} {...props}><Icon aria-hidden="true" /></button>;
@@ -27,10 +27,18 @@ export function Sheet({ title, children, close, side = false }: { title: string;
   </dialog>;
 }
 
+const night = window.matchMedia("(prefers-color-scheme: dark)");
+const onNight = (changed: () => void) => {
+  night.addEventListener("change", changed);
+  return () => night.removeEventListener("change", changed);
+};
+
 export function Typography({ prefs, set }: { prefs: Settings; set(patch: Partial<Settings>): void }) {
+  const isNight = useSyncExternalStore(onNight, () => night.matches);
+  const current = prefs.theme ?? (isNight ? "ink" : "paper");
   return <div className="types">
     <div className="choice">{(["paper", "sepia", "ink"] as const).map((theme, i) =>
-      <button key={theme} data-theme={theme} aria-pressed={theme === prefs.theme} onClick={() => set({ theme })}>
+      <button key={theme} data-theme={theme} aria-pressed={theme === current} onClick={() => set({ theme })}>
         <span>가</span>{["종이", "세피아", "잉크"][i]}
       </button>)}</div>
     <div className="segments">{(["serif", "sans"] as const).map(face =>

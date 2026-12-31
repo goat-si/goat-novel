@@ -6,6 +6,7 @@ An MIT-licensed Korean-first novel reader and writing studio. The Level 1 app li
 
 - TXT, Markdown and EPUB import with UTF-8, UTF-16, EUC-KR and CP949 detection
 - Korean and English chapter detection, manual split and merge, one- and two-page reading layouts, bookmarks, highlights and margin notes
+- Paper, sepia and ink styles. Until you pick one, the app follows the light or dark mode of GOAT or the system
 - An exclusive reading cursor that bounds default chapter reads, search results, notes and GOAT composer excerpts
 - A five-stage scene workflow, live Korean character counts, manuscript pages and an editable Story Bible for characters, knowledge, foreshadowing, objects, locations and timeline
 - Atomic edit history, conflict copies, live changes, TXT and Markdown export

@@ -11,20 +11,20 @@
   overflow-wrap: anywhere;
 }
 [data-face="sans"] { --face: var(--sans); }
-:root, [data-theme="paper"] {
-  --well: #eff0f0; --side: #f7f8f5; --paper: #ffffff; --ink: #272c2a; --soft: #5d6561; --line: #dce0da;
-  --selected: #e2ebe7; --accent: #23594e; --pen: var(--accent); --hover: #192f2510;
-  color-scheme: light;
+/* Paper and ink are one style by day and by night. Until the person picks a style, the mode around the app decides. */
+:root, [data-theme="paper"], [data-theme="ink"] {
+  --well: light-dark(#eff0f0, #101415); --side: light-dark(#f7f8f5, #191d1e); --paper: light-dark(#ffffff, #202425);
+  --ink: light-dark(#272c2a, #ecebe5); --soft: light-dark(#5d6561, #adb6b4); --line: light-dark(#dce0da, #363f3e);
+  --selected: light-dark(#e2ebe7, #31433e); --accent: light-dark(#23594e, #a9d6c6); --pen: var(--accent);
+  --hover: light-dark(#192f2510, #c7ebe012);
 }
+:root { color-scheme: light dark; }
+[data-theme="paper"] { color-scheme: light; }
+[data-theme="ink"] { color-scheme: dark; }
 [data-theme="sepia"] {
   --well: #e6ddcb; --side: #f1e9d8; --paper: #fbf4e4; --ink: #33291e; --soft: #695d4a; --line: #d7cbb4;
   --selected: #e7d9c1; --accent: #7b4328; --pen: var(--accent); --hover: #5a370e12;
   color-scheme: light;
-}
-[data-theme="ink"] {
-  --well: #101415; --side: #191d1e; --paper: #202425; --ink: #ecebe5; --soft: #adb6b4; --line: #363f3e;
-  --selected: #31433e; --accent: #a9d6c6; --pen: var(--accent); --hover: #c7ebe012;
-  color-scheme: dark;
 }
 * { box-sizing: border-box; }
 body, h1, h2, h3, p, blockquote { margin: 0; }
