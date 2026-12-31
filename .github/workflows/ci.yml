@@ -1,0 +1,24 @@
+name: Verify GOAT Novel
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      PLAYWRIGHT_PORT: 4193
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Verify tests, tool schemas and committed production bundle
+        run: npm test
+      - run: npm run build
+      - run: git diff --exit-code -- dist/index.html
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e

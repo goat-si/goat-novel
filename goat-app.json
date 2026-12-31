@@ -1,0 +1,498 @@
+{
+  "schemaVersion": 1,
+  "id": "goat-novel",
+  "slug": "goat_novel",
+  "name": "GOAT Novel",
+  "description": "A Korean-first novel reader and writing studio with reading notes, a Story Bible and manuscript tools.",
+  "version": "0.1.0",
+  "minGoatVersion": "0.1.5",
+  "level": 1,
+  "runtime": {
+    "entry": "dist/index.html",
+    "bundleMaxBytes": 2097152,
+    "wasm": false
+  },
+  "ui": {
+    "slots": [
+      "rail",
+      "right_dock",
+      "tab",
+      "sidebar"
+    ],
+    "defaultSlot": "tab",
+    "icon": "book",
+    "sidebar": {
+      "mode": "declarative",
+      "title": "Novel",
+      "maxVisibleItems": 5
+    }
+  },
+  "permissions": {
+    "storage": true,
+    "composerChip": true,
+    "network": false,
+    "localAgent": true,
+    "bots": false,
+    "externalAcp": false
+  },
+  "mcp": {
+    "namespace": "app.goat_novel",
+    "tools": [
+      {
+        "name": "list_books",
+        "readOnly": true,
+        "description": "List books and reading progress with the library revision.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "read_chapter",
+        "readOnly": true,
+        "description": "Read paragraphs and text. By default, refuse future chapters and stop at the cursor.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "bookId": {
+              "type": "string",
+              "description": "Book ID. Defaults to the active book."
+            },
+            "chapterIndex": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Zero-based chapter index"
+            },
+            "spoilerSafe": {
+              "type": "boolean",
+              "default": true,
+              "description": "Stop at the reading cursor."
+            }
+          },
+          "required": [
+            "chapterIndex"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "search_book",
+        "readOnly": true,
+        "description": "Search paragraphs and return matching excerpts. By default, search only through the cursor.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "bookId": {
+              "type": "string",
+              "description": "Book ID. Defaults to the active book."
+            },
+            "query": {
+              "type": "string",
+              "description": "Search phrase"
+            },
+            "spoilerSafe": {
+              "type": "boolean",
+              "default": true,
+              "description": "Stop at the reading cursor."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991,
+              "description": "Maximum matches",
+              "default": 20
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "read_bible",
+        "readOnly": true,
+        "description": "Read the complete Story Bible or one section, including author-only information.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "bookId": {
+              "type": "string",
+              "description": "Book ID. Defaults to the active book."
+            },
+            "section": {
+              "type": "string",
+              "enum": [
+                "characters",
+                "foreshadowing",
+                "items",
+                "locations",
+                "timeline"
+              ]
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "upsert_bible_entry",
+        "readOnly": false,
+        "description": "Create or replace one Story Bible entry by ID. Supply aliases and knowledge for characters, title and planting details for foreshadowing.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "bookId": {
+              "type": "string",
+              "description": "Book ID. Defaults to the active book."
+            },
+            "section": {
+              "type": "string",
+              "enum": [
+                "characters",
+                "foreshadowing",
+                "items",
+                "locations",
+                "timeline"
+              ]
+            },
+            "entry": {
+              "type": "object",
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Stable entry ID"
+                    },
+                    "name": {
+                      "type": "string",
+                      "description": "Entry name"
+                    },
+                    "description": {
+                      "type": "string",
+                      "description": "Entry description"
+                    },
+                    "aliases": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "description": "Alias"
+                      }
+                    },
+                    "knowledge": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string",
+                        "description": "What the character knows about this topic"
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "description",
+                    "aliases",
+                    "knowledge"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Stable entry ID"
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "Clue title"
+                    },
+                    "plantedIn": {
+                      "type": "string",
+                      "description": "Where it first appears"
+                    },
+                    "resolvedIn": {
+                      "type": "string",
+                      "description": "Where it is resolved"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "planted",
+                        "resolved"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "plantedIn",
+                    "status"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Stable entry ID"
+                    },
+                    "name": {
+                      "type": "string",
+                      "description": "Entry name"
+                    },
+                    "description": {
+                      "type": "string",
+                      "description": "Entry description"
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "Optional status"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "description"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "expectedRev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Library rev returned by a recent read. A stale revision applies nothing."
+            }
+          },
+          "required": [
+            "section",
+            "entry",
+            "expectedRev"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "write_chapter",
+        "readOnly": false,
+        "description": "Replace a chapter at the expected library revision and mark the agent edit.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "bookId": {
+              "type": "string",
+              "description": "Book ID. Defaults to the active book."
+            },
+            "chapterIndex": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Zero-based chapter index"
+            },
+            "text": {
+              "type": "string",
+              "description": "Replacement manuscript text"
+            },
+            "expectedRev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Library rev returned by a recent read. A stale revision applies nothing."
+            }
+          },
+          "required": [
+            "chapterIndex",
+            "text",
+            "expectedRev"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "append_scene",
+        "readOnly": false,
+        "description": "Append a scene to the manuscript. When omitted, expectedRev defaults to the current revision.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "bookId": {
+              "type": "string",
+              "description": "Book ID. Defaults to the active book."
+            },
+            "chapterIndex": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Zero-based chapter index"
+            },
+            "title": {
+              "type": "string",
+              "description": "Scene title"
+            },
+            "text": {
+              "type": "string",
+              "description": "Scene text"
+            },
+            "stage": {
+              "type": "string",
+              "enum": [
+                "설계",
+                "쓰기",
+                "다듬기",
+                "검사",
+                "기록"
+              ],
+              "default": "쓰기"
+            },
+            "beat": {
+              "type": "string",
+              "description": "Optional beat"
+            },
+            "expectedRev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Library rev returned by a recent read. A stale revision applies nothing."
+            }
+          },
+          "required": [
+            "chapterIndex",
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "manage_notes",
+        "readOnly": false,
+        "description": "List notes or supply expectedRev to add, update or remove one. Add and update require note. Update and remove require a note ID.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "bookId": {
+              "type": "string",
+              "description": "Book ID. Defaults to the active book."
+            },
+            "action": {
+              "type": "string",
+              "enum": [
+                "list",
+                "add",
+                "update",
+                "remove"
+              ]
+            },
+            "noteId": {
+              "type": "string",
+              "description": "Note ID"
+            },
+            "note": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Note ID"
+                },
+                "chapterIndex": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Zero-based chapter index"
+                },
+                "paragraphIndex": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Zero-based paragraph index"
+                },
+                "quote": {
+                  "type": "string",
+                  "description": "Exact selection in the paragraph"
+                },
+                "offset": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "UTF-16 offset of the quote, defaults to its first occurrence"
+                },
+                "body": {
+                  "type": "string",
+                  "description": "Note text. May be empty for a highlight."
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "note",
+                    "highlight"
+                  ]
+                },
+                "color": {
+                  "type": "string",
+                  "enum": [
+                    "amber",
+                    "rose",
+                    "blue"
+                  ]
+                }
+              },
+              "required": [
+                "chapterIndex",
+                "paragraphIndex",
+                "quote",
+                "body"
+              ],
+              "additionalProperties": false
+            },
+            "spoilerSafe": {
+              "type": "boolean",
+              "default": true,
+              "description": "Only access fully read quotes by default. Authors can explicitly request all notes with false."
+            },
+            "expectedRev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Library rev returned by a recent read. A stale revision applies nothing."
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "export_manuscript",
+        "readOnly": true,
+        "description": "Export the entire manuscript including unread chapters as TXT or Markdown.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "bookId": {
+              "type": "string",
+              "description": "Book ID. Defaults to the active book."
+            },
+            "format": {
+              "type": "string",
+              "enum": [
+                "txt",
+                "md"
+              ],
+              "default": "txt"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    ]
+  }
+}

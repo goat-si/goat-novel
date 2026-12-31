@@ -1,0 +1,8 @@
+node_modules/
+.codexclaw/
+test-results/
+playwright-report/
+coverage/
+.novel-data/
+.DS_Store
+*.log
