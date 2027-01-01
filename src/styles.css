@@ -90,7 +90,8 @@ progress::-webkit-progress-value { background: var(--accent); border-radius: 4px
 .shelf-actions button { flex: 1; padding: 0; }
 .primary, .continue, .shelf-actions button:first-child { background: var(--ink); color: var(--paper); padding: 0 15px; }
 .primary:enabled:hover, .continue:enabled:hover, .shelf-actions button:first-child:hover { background: color-mix(in srgb, var(--ink) 85%, var(--paper)); }
-dialog { padding: 0; border: 0; width: min(392px, calc(100% - 24px)); border-radius: 16px; color: var(--ink); background: var(--paper); box-shadow: var(--shadow); }
+/* In the dark a shadow does not show, so a line sets the dialog apart. */
+dialog { padding: 0; border: 0; width: min(392px, calc(100% - 24px)); border-radius: 16px; color: var(--ink); background: var(--paper); box-shadow: var(--shadow), 0 0 0 1px light-dark(transparent, var(--line)); }
 dialog::backdrop { background: #101b1a44; }
 dialog.drawer { margin: 0; height: 100%; max-height: none; width: min(350px, 94vw); border-radius: 0; }
 .sheet { padding: 20px 24px 26px; }
@@ -99,6 +100,7 @@ dialog.drawer { margin: 0; height: 100%; max-height: none; width: min(350px, 94v
 .types { display: grid; gap: 18px; }
 .choice { display: flex; gap: 10px; }
 .choice button { flex: 1; background: var(--paper); color: var(--ink); border: 1px solid var(--line); flex-direction: column; padding: 12px 0; }
+.choice button:hover { background: var(--paper); border-color: var(--accent); }
 .choice button[aria-pressed=true] { outline: 2px solid var(--accent); }
 .choice span { font: 21px var(--serif); }
 .slider { display: grid; align-items: center; grid-template-columns: 72px minmax(0, 1fr) 36px; gap: 8px; }
