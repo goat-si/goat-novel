@@ -22,9 +22,7 @@
     "defaultSlot": "tab",
     "icon": "book",
     "sidebar": {
-      "mode": "declarative",
-      "title": "Novel",
-      "maxVisibleItems": 5
+      "mode": "declarative"
     }
   },
   "permissions": {

@@ -113,6 +113,7 @@ test("reads on paper, sepia and ink, lays out real columns, takes notes and retu
   await page.emulateMedia({ colorScheme: "dark" });
   await expect(ink).toHaveAttribute("aria-pressed", "true");
   await background("rgb(16, 20, 21)");
+  await expect(page.locator(".continue")).toHaveCSS("background-color", "rgb(65, 105, 93)");
   // Under the pointer a style still shows its own colors.
   await paper.hover();
   await expect(paper).toHaveCSS("border-top-color", "rgb(35, 89, 78)");
