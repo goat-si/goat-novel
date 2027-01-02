@@ -16,7 +16,7 @@
   --well: light-dark(#eff0f0, #101415); --side: light-dark(#f7f8f5, #191d1e); --paper: light-dark(#ffffff, #202425);
   --ink: light-dark(#272c2a, #ecebe5); --soft: light-dark(#5d6561, #adb6b4); --line: light-dark(#dce0da, #363f3e);
   --selected: light-dark(#e2ebe7, #31433e); --accent: light-dark(#23594e, #a9d6c6); --pen: var(--accent);
-  --hover: light-dark(#192f2510, #c7ebe012);
+  --hover: light-dark(#192f2510, #c7ebe012); --fill: light-dark(#272c2a, #41695d); --on-fill: light-dark(#ffffff, #f2f5f1);
 }
 :root { color-scheme: light dark; }
 [data-theme="paper"] { color-scheme: light; }
@@ -24,6 +24,7 @@
 [data-theme="sepia"] {
   --well: #e6ddcb; --side: #f1e9d8; --paper: #fbf4e4; --ink: #33291e; --soft: #695d4a; --line: #d7cbb4;
   --selected: #e7d9c1; --accent: #7b4328; --pen: var(--accent); --hover: #5a370e12;
+  --fill: var(--ink); --on-fill: var(--paper);
   color-scheme: light;
 }
 * { box-sizing: border-box; }
@@ -88,8 +89,8 @@ progress::-webkit-progress-value { background: var(--accent); border-radius: 4px
 .bookmark svg { width: 15px; color: var(--soft); }
 .shelf-actions { padding: 14px; gap: 6px; border-top: 1px solid var(--line); }
 .shelf-actions button { flex: 1; padding: 0; }
-.primary, .continue, .shelf-actions button:first-child { background: var(--ink); color: var(--paper); padding: 0 15px; }
-.primary:enabled:hover, .continue:enabled:hover, .shelf-actions button:first-child:hover { background: color-mix(in srgb, var(--ink) 85%, var(--paper)); }
+.primary, .continue, .shelf-actions button:first-child { background: var(--fill); color: var(--on-fill); padding: 0 15px; }
+.primary:enabled:hover, .continue:enabled:hover, .shelf-actions button:first-child:hover { background: color-mix(in srgb, var(--fill) 85%, var(--on-fill)); }
 /* In the dark a shadow does not show, so a line sets the dialog apart. */
 dialog { padding: 0; border: 0; width: min(392px, calc(100% - 24px)); border-radius: 16px; color: var(--ink); background: var(--paper); box-shadow: var(--shadow), 0 0 0 1px light-dark(transparent, var(--line)); }
 dialog::backdrop { background: #101b1a44; }
@@ -108,7 +109,7 @@ dialog.drawer { margin: 0; height: 100%; max-height: none; width: min(350px, 94v
 .slider output { text-align: right; font-variant-numeric: tabular-nums; }
 .loading { display: grid; place-content: center; justify-items: center; gap: 20px; height: 100vh; }
 .toast, .error, .copies, .drop { position: fixed; z-index: 9; box-shadow: var(--shadow); }
-.toast, .error { bottom: 85px; left: 50%; translate: -50% 0; width: max-content; max-width: 90%; padding: 12px 20px; background: var(--ink); color: var(--paper); border-radius: 10px; }
+.toast, .error { bottom: 85px; left: 50%; translate: -50% 0; width: max-content; max-width: 90%; padding: 12px 20px; background: var(--fill); color: var(--on-fill); border-radius: 10px; }
 .toast { pointer-events: none; }
 .error { background: #892f1a; color: white; }
 .error button { text-decoration: underline; }

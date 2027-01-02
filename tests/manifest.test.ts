@@ -9,7 +9,7 @@ it("declares the Level 1 runtime, four slots, declarative sidebar and exact perm
     runtime: { entry: "dist/index.html", bundleMaxBytes: 2097152, wasm: false },
     ui: {
       slots: ["rail", "right_dock", "tab", "sidebar"], defaultSlot: "tab", icon: "book",
-      sidebar: { mode: "declarative", title: "Novel", maxVisibleItems: 5 },
+      sidebar: { mode: "declarative" },
     },
     permissions: { storage: true, composerChip: true, network: false, localAgent: true, bots: false, externalAcp: false },
     mcp: { namespace: "app.goat_novel", tools: TOOLS },

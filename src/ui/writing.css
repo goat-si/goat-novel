@@ -62,4 +62,4 @@ form textarea { resize: vertical; min-height: 96px; }
   .counts { justify-content: space-between; }
 }
 .agent-label { align-self: flex-end; width: max-content; margin: -2px 0 2px; pointer-events: none;
-  background: var(--ink); color: var(--paper); font-size: 13px; border-radius: 8px; padding: 7px 13px; }
+  background: var(--fill); color: var(--on-fill); font-size: 13px; border-radius: 8px; padding: 7px 13px; }

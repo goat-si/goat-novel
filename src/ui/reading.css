@@ -37,7 +37,7 @@ mark.rose { background-color: #ec859548; }
 .turn { display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; }
 .turn .icon { border: 1px solid var(--line); border-radius: 50%; background: var(--side); }
 .continue { justify-self: end; }
-.selection { position: fixed; z-index: 11; display: flex; max-width: calc(100vw - 24px); gap: 2px; padding: 4px; border-radius: 10px; background: var(--ink); color: var(--paper); box-shadow: var(--shadow); }
+.selection { position: fixed; z-index: 11; display: flex; max-width: calc(100vw - 24px); gap: 2px; padding: 4px; border-radius: 10px; background: var(--fill); color: var(--on-fill); box-shadow: var(--shadow); }
 .selection button { font-size: 13px; padding: 0 7px; min-height: 44px; }
 .selection button:hover { background: #9993; }
 @media (max-width: 1019px) {
